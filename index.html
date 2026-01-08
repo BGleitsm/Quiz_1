@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Onepager – ChatGPT: Modellwahl, Modi & Optionen</title>
+  <style>
+    :root{
+      --bfarm-blue: #001358;
+      --bfarm-yellow: #FECD1F;
+      --bfarm-teal: #007366;
+      --bfarm-white: #FFFFFF;
+      --text: #0b1020;
+      --muted: rgba(0,0,0,.62);
+      --card: rgba(255,255,255,.92);
+      --shadow: 0 12px 30px rgba(0,0,0,.18);
+      --shadow-soft: 0 10px 18px rgba(0,0,0,.12);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --ring: 0 0 0 3px rgba(254,205,31,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 5%, rgba(254,205,31,.20), transparent 55%),
+        radial-gradient(1100px 700px at 85% 10%, rgba(0,115,102,.20), transparent 55%),
+        radial-gradient(900px 700px at 60% 90%, rgba(0,19,88,.12), transparent 60%),
+        linear-gradient(180deg, rgba(0,19,88,.07), rgba(0,115,102,.05));
+      min-height:100vh;
+    }
+
+    .page{ max-width: 1080px; margin: 0 auto; padding: 28px 18px 44px; }
+
+    header{
+      position: relative;
+      padding: 26px 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--bfarm-blue), rgba(0,19,88,.92));
+      color: var(--bfarm-white);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    header::before{
+      content:"";
+      position:absolute;
+      inset:-80px -120px auto auto;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(254,205,31,.55), rgba(254,205,31,0) 55%);
+      transform: rotate(12deg);
+      pointer-events:none;
+      filter: blur(0.2px);
+    }
+
+    header::after{
+      content:"";
+      position:absolute;
+      inset:auto -120px -120px auto;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 30%, rgba(0,115,102,.65), rgba(0,115,102,0) 62%);
+      pointer-events:none;
+    }
+
+    .title{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    h1{ margin:0; font-size: clamp(1.35rem, 2.4vw, 2.05rem); line-height:1.16; letter-spacing: .2px; }
+
+    .subtitle{ margin:10px 0 0; color: rgba(255,255,255,.82); max-width: 76ch; font-size: 0.98rem; }
+
+    .badge{
+      flex:0 0 auto;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: rgba(255,255,255,.92);
+      backdrop-filter: blur(6px);
+      transition: transform .18s ease, background .18s ease;
+    }
+    .badge:hover{ transform: translateY(-2px); background: rgba(255,255,255,.18);} 
+
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap: 18px; margin-top: 18px; }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(0,19,88,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card:hover{ box-shadow: 0 16px 32px rgba(0,0,0,.18); transform: translateY(-2px); transition: transform .2s ease, box-shadow .2s ease; }
+
+    .card h2{ margin: 0 0 10px; font-size: 1.05rem; color: var(--bfarm-blue); display:flex; align-items:center; gap:10px; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(0,115,102,.10); border: 1px solid rgba(0,115,102,.22); color: var(--bfarm-teal);
+      font-size: .86rem; font-weight: 600; letter-spacing:.2px;
+    }
+    .pill.yellow{ background: rgba(254,205,31,.16); border-color: rgba(254,205,31,.42); color: #7a5a00; }
+    .pill.blue{ background: rgba(0,19,88,.08); border-color: rgba(0,19,88,.18); color: var(--bfarm-blue); }
+
+    .note{ margin: 10px 0 0; color: var(--muted); font-size: .95rem; line-height:1.45; }
+
+    .rules{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 580px){ .rules{ grid-template-columns: 1fr; } }
+
+    .rule{ padding: 12px 12px; border-radius: var(--radius-sm); background: rgba(255,255,255,.86); border: 1px solid rgba(0,19,88,.10);
+      transition: border-color .18s ease, transform .18s ease, background .18s ease; }
+    .rule:hover{ border-color: rgba(0,115,102,.35); background: rgba(0,115,102,.06); transform: translateY(-1px); }
+    .rule b{ color: var(--bfarm-blue); }
+
+    /* Quiz */
+    .quiz{ margin-top: 14px; display:flex; flex-direction:column; gap: 14px; }
+
+    .q{
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0,19,88,.12);
+      background: rgba(255,255,255,.92);
+      padding: 14px;
+      position: relative;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .q:hover{ border-color: rgba(254,205,31,.55); box-shadow: 0 12px 20px rgba(0,0,0,.10); transform: translateY(-1px); }
+
+    .q-head{ display:flex; align-items:flex-start; justify-content:space-between; gap: 12px; margin-bottom: 10px; }
+
+    .q-title{ margin: 0; font-size: .98rem; line-height:1.35; color: var(--bfarm-blue); }
+
+    .q-tag{
+      flex: 0 0 auto;
+      font-family: var(--mono);
+      font-size: .78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,19,88,.18);
+      background: rgba(0,19,88,.06);
+      color: rgba(0,19,88,.85);
+      transition: background .18s ease;
+    }
+    .q:hover .q-tag{ background: rgba(0,115,102,.12); border-color: rgba(0,115,102,.28); }
+
+    .opts{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 580px){ .opts{ grid-template-columns: 1fr; } }
+
+    .opt{
+      display:flex; align-items:flex-start; gap: 10px; padding: 10px 10px; border-radius: 14px;
+      border: 1px solid rgba(0,19,88,.12); background: rgba(255,255,255,.85);
+      cursor:pointer; user-select:none;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+      position: relative; overflow:hidden;
+    }
+
+    .opt::before{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(120deg, rgba(254,205,31,.0), rgba(254,205,31,.22), rgba(254,205,31,.0));
+      transform: translateX(-120%);
+      transition: transform .35s ease;
+      pointer-events:none;
+      opacity: .9;
+    }
+
+    .opt:hover{ transform: translateY(-1px); border-color: rgba(0,115,102,.32); box-shadow: 0 10px 16px rgba(0,0,0,.10); background: rgba(0,115,102,.05); }
+    .opt:hover::before{ transform: translateX(120%); }
+
+    .opt input{ margin-top: 2px; accent-color: var(--bfarm-teal); transform: scale(1.05); }
+    .opt span{ font-size: .93rem; line-height:1.35; }
+
+    .controls{
+      display:flex; flex-wrap:wrap; gap: 10px; align-items:center; justify-content:space-between;
+      margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(0,19,88,.18);
+    }
+
+    .btn{
+      appearance:none;
+      border: 1px solid rgba(0,19,88,.18);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      letter-spacing:.2px;
+      cursor:pointer;
+      background: rgba(255,255,255,.85);
+      color: var(--bfarm-blue);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+      display:inline-flex; align-items:center; gap:10px;
+    }
+
+    .btn.primary{ background: linear-gradient(135deg, var(--bfarm-teal), rgba(0,115,102,.92)); color: var(--bfarm-white); border-color: rgba(0,115,102,.35); }
+
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 12px 18px rgba(0,0,0,.14); border-color: rgba(254,205,31,.55); }
+    .btn.primary:hover{ border-color: rgba(254,205,31,.65); box-shadow: 0 14px 22px rgba(0,0,0,.16); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    .score{
+      flex: 1 1 auto; min-width: 240px; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: rgba(0,19,88,.06); border: 1px solid rgba(0,19,88,.10);
+      color: rgba(0,19,88,.9); font-size: .94rem;
+    }
+    .score b{ color: var(--bfarm-blue); }
+
+    .feedback{ margin-top: 10px; padding: 12px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(0,19,88,.12);
+      background: rgba(255,255,255,.90); display:none; }
+    .feedback.show{ display:block; }
+
+    .fb-row{ display:flex; gap: 10px; align-items:flex-start; justify-content:space-between; padding: 10px; border-radius: 14px;
+      border: 1px solid rgba(0,19,88,.10); background: rgba(255,255,255,.92); margin-top: 8px; }
+    .fb-row.good{ border-color: rgba(0,115,102,.25); background: rgba(0,115,102,.06); }
+    .fb-row.bad{ border-color: rgba(254,205,31,.55); background: rgba(254,205,31,.12); }
+    .fb-row.neutral{ border-color: rgba(0,19,88,.14); background: rgba(0,19,88,.04); }
+
+    .fb-row .left{ max-width: 78ch; }
+    .fb-row .right{ flex:0 0 auto; font-family: var(--mono); font-size: .78rem; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(0,19,88,.18); background: rgba(255,255,255,.85); color: rgba(0,19,88,.85); margin-left: 10px; }
+
+    .hint{ margin: 6px 0 0; color: rgba(0,0,0,.68); font-size: .92rem; line-height:1.4; }
+
+    footer{ margin-top: 16px; color: rgba(0,0,0,.62); font-size: .88rem; line-height:1.4; }
+
+    .kbd{ font-family: var(--mono); font-size: .82rem; padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(0,19,88,.18); background: rgba(255,255,255,.75); }
+
+    /* Reflexions-Quiz (Anschlussfragen) */
+    .reflect{ margin-top: 10px; }
+    .reflect .opts{ grid-template-columns: 1fr; }
+    .reflect .opt{ align-items:center; }
+    .meter{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0,19,88,.12);
+      background: rgba(255,255,255,.90);
+    }
+    .meter .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .meter .bar{
+      margin-top: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(0,19,88,.08);
+      overflow:hidden;
+      border: 1px solid rgba(0,19,88,.10);
+    }
+    .meter .bar > div{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(0,115,102,.90), rgba(254,205,31,.95));
+      transition: width .35s ease;
+    }
+    .small{ font-size:.9rem; color: rgba(0,0,0,.64); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="title">
+        <div>
+          <h1>Knowledge Check: ChatGPT – Modellwahl, Modi & Optionen</h1>
+          <p class="subtitle">
+            Ziel: Prüfen Sie Ihr Verständnis über den Unterschied zwischen <b>ChatGPT 5.x Modellwahl</b>, <b>Modi-Wahl</b> und <b>Feature-/Tool-Optionen</b> (z. B. Unternehmenswissen, Bild erstellen, Deep Research, Internetsuche, Agentenmodus, Canvas, Studierenden & Lernen, Apps).
+          </p>
+        </div>
+        <div class="badge">Onepager · Quiz · 10–12 Minuten</div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2><span class="pill blue">Kurzüberblick</span> Begriffe sauber trennen</h2>
+        <div class="rules">
+          <div class="rule"><b>Modellwahl</b><br><span class="note">Welches Basismodell rechnet? (z. B. ChatGPT 5.x) → beeinflusst Qualität, Kosten, Geschwindigkeit, Fähigkeiten.</span></div>
+          <div class="rule"><b>Modus-Wahl</b><br><span class="note">Wie soll gearbeitet werden? (z. B. „Deep Research“, „Agentenmodus“) → beeinflusst Arbeitsweise, Schritte, Tiefe.</span></div>
+          <div class="rule"><b>Optionen/Tools</b><br><span class="note">Welche zusätzlichen Funktionen werden genutzt? (Unternehmenswissen, Internetsuche, Bild erstellen, Canvas, Apps) → erweitert Inputs/Outputs.</span></div>
+          <div class="rule"><b>Guter Merksatz</b><br><span class="note">Modell = Motor · Modus = Fahrprogramm · Option = Zubehör (Sensoren/Werkzeuge).</span></div>
+        </div>
+        <p class="note" style="margin-top:12px;">
+          Hinweis: Begriffe können je nach Produktversion/Account leicht variieren. Die Logik bleibt: <b>Modell</b> (Engine) vs. <b>Modus</b> (Arbeitsweise) vs. <b>Option</b> (Werkzeuge/Datenquellen).
+        </p>
+      </div>
+
+      <div class="card">
+        <h2><span class="pill yellow">Anleitung</span> So funktioniert das Quiz</h2>
+        <p class="note">
+          1) Wählen Sie pro Frage genau eine Antwort.<br>
+          2) Klicken Sie auf <b>Auswerten</b> (oben rechts).<br>
+          3) Lesen Sie die Kurz-Erklärungen und notieren Sie Unklarheiten.<br>
+          4) Optional: Beantworten Sie anschließend die <b>Reflexionsfragen</b> als Mini-Quiz.
+        </p>
+        <div class="controls" style="border-top:none; padding-top:0;">
+          <button class="btn primary" id="btnEvaluate" type="button" title="Antworten auswerten (Mouse-over Effekte aktiv)">
+            Auswerten
+            <span aria-hidden="true">→</span>
+          </button>
+          <button class="btn" id="btnReset" type="button" title="Alle Auswahl zurücksetzen">
+            Zurücksetzen
+            <span aria-hidden="true">↺</span>
+          </button>
+          <div class="score" id="scoreBox" aria-live="polite">
+            <b>Score:</b> Noch nicht ausgewertet. · Tipp: Nutzen Sie <span class="kbd">Tab</span> für Tastatur-Navigation.
+          </div>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+
+    <!-- Wissens-Quiz -->
+    <section class="card" style="margin-top:18px;">
+      <h2><span class="pill">Quiz</span> 8 Wissensfragen</h2>
+
+      <form class="quiz" id="quiz">
+        <!-- Q1 -->
+        <div class="q" data-q="q1" data-answer="a">
+          <div class="q-head">
+            <p class="q-title"><b>1.</b> Was beschreibt am besten die <b>Modellwahl (ChatGPT 5.x)</b>?</p>
+            <span class="q-tag">Modell</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q1" value="a" /><span>Welche Engine rechnet (Qualität/Tempo/Kosten/Capabilities).</span></label>
+            <label class="opt"><input type="radio" name="q1" value="b" /><span>Welche externen Datenquellen (Internet/Unternehmenswissen) zugelassen sind.</span></label>
+            <label class="opt"><input type="radio" name="q1" value="c" /><span>Ein Design-Layout für Inhalte im Canvas.</span></label>
+            <label class="opt"><input type="radio" name="q1" value="d" /><span>Eine Sammlung von Apps/Integrationen.</span></label>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="q" data-q="q2" data-answer="c">
+          <div class="q-head">
+            <p class="q-title"><b>2.</b> Wofür ist typischerweise die <b>Modus-Wahl</b> da?</p>
+            <span class="q-tag">Modus</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q2" value="a" /><span>Sie entscheidet, ob Unternehmenswissen genutzt werden darf.</span></label>
+            <label class="opt"><input type="radio" name="q2" value="b" /><span>Sie ist nur eine visuelle Theme-Einstellung.</span></label>
+            <label class="opt"><input type="radio" name="q2" value="c" /><span>Sie steuert die Arbeitsweise (z. B. Recherche-Tiefe, Schritte, Automatisierung).</span></label>
+            <label class="opt"><input type="radio" name="q2" value="d" /><span>Sie ist identisch zur Modellwahl.</span></label>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="q" data-q="q3" data-answer="b">
+          <div class="q-head">
+            <p class="q-title"><b>3.</b> Welche Aussage trifft am ehesten auf <b>Internetsuche</b> zu?</p>
+            <span class="q-tag">Option</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q3" value="a" /><span>Internetsuche ist immer automatisch aktiv und kann nicht deaktiviert werden.</span></label>
+            <label class="opt"><input type="radio" name="q3" value="b" /><span>Internetsuche ist ein Tool/Option, die externe Quellen abruft und Ergebnisse belegt.</span></label>
+            <label class="opt"><input type="radio" name="q3" value="c" /><span>Internetsuche ist ein anderes Wort für Modellwahl.</span></label>
+            <label class="opt"><input type="radio" name="q3" value="d" /><span>Internetsuche ist nur für Bildgenerierung relevant.</span></label>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="q" data-q="q4" data-answer="d">
+          <div class="q-head">
+            <p class="q-title"><b>4.</b> <b>Unternehmenswissen</b> (z. B. interne Dokumente) ist am besten einzuordnen als …</p>
+            <span class="q-tag">Option</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q4" value="a" /><span>ein Chat-Theme (Farben/Fonts).</span></label>
+            <label class="opt"><input type="radio" name="q4" value="b" /><span>eine Modus-Wahl, die ausschließlich den Schreibstil verändert.</span></label>
+            <label class="opt"><input type="radio" name="q4" value="c" /><span>eine feste Eigenschaft des Chatverlaufs, die nicht steuerbar ist.</span></label>
+            <label class="opt"><input type="radio" name="q4" value="d" /><span>eine Daten-/Tool-Option, die zusätzliche Inhalte als Kontext bereitstellt.</span></label>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="q" data-q="q5" data-answer="a">
+          <div class="q-head">
+            <p class="q-title"><b>5.</b> Was ist der beste Vergleich für <b>Modell</b>, <b>Modus</b>, <b>Option</b>?</p>
+            <span class="q-tag">Konzept</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q5" value="a" /><span>Motor · Fahrprogramm · Zubehör/Werkzeuge</span></label>
+            <label class="opt"><input type="radio" name="q5" value="b" /><span>Farbe · Schriftart · Layout</span></label>
+            <label class="opt"><input type="radio" name="q5" value="c" /><span>Konto · Passwort · Login</span></label>
+            <label class="opt"><input type="radio" name="q5" value="d" /><span>Cloud · WLAN · Batterie</span></label>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="q" data-q="q6" data-answer="c">
+          <div class="q-head">
+            <p class="q-title"><b>6.</b> Wofür ist <b>Deep Research</b> am ehesten gedacht?</p>
+            <span class="q-tag">Modus</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q6" value="a" /><span>Für das Umstellen der UI-Farben.</span></label>
+            <label class="opt"><input type="radio" name="q6" value="b" /><span>Für die Auswahl, ob das Modell 5.x oder 4.x rechnet.</span></label>
+            <label class="opt"><input type="radio" name="q6" value="c" /><span>Für strukturierte, mehrschrittige Recherche und gründliche Begründungen.</span></label>
+            <label class="opt"><input type="radio" name="q6" value="d" /><span>Für die Verwaltung externer Apps (z. B. Kalender).</span></label>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="q" data-q="q7" data-answer="b">
+          <div class="q-head">
+            <p class="q-title"><b>7.</b> Was beschreibt <b>Canvas</b> am besten?</p>
+            <span class="q-tag">Option</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q7" value="a" /><span>Canvas ist ein eigenes Modell.</span></label>
+            <label class="opt"><input type="radio" name="q7" value="b" /><span>Canvas ist eine Arbeitsfläche für längere Inhalte/Iterationen (Text/Code/Struktur).</span></label>
+            <label class="opt"><input type="radio" name="q7" value="c" /><span>Canvas ist zwingend an Internetsuche gekoppelt.</span></label>
+            <label class="opt"><input type="radio" name="q7" value="d" /><span>Canvas ist eine Datenschutzeinstellung.</span></label>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="q" data-q="q8" data-answer="d">
+          <div class="q-head">
+            <p class="q-title"><b>8.</b> Welche Kombination ist konzeptionell korrekt?</p>
+            <span class="q-tag">Mix</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="q8" value="a" /><span>Modell = Internetsuche · Modus = Unternehmenswissen · Option = 5.x</span></label>
+            <label class="opt"><input type="radio" name="q8" value="b" /><span>Modell = Canvas · Modus = Bild erstellen · Option = Agentenmodus</span></label>
+            <label class="opt"><input type="radio" name="q8" value="c" /><span>Modell = Studierenden & Lernen · Modus = Apps erkunden · Option = Deep Research</span></label>
+            <label class="opt"><input type="radio" name="q8" value="d" /><span>Modell = 5.x · Modus = Deep Research/Agentenmodus · Option = Internetsuche/Unternehmenswissen/Bild erstellen/Canvas</span></label>
+          </div>
+        </div>
+      </form>
+
+      <footer>
+        <b>Optional (Trainerhinweis):</b> Nutzen Sie die Auswertung als Gesprächsanlass. Die Anschlussfragen finden Sie im <b>Reflexions-Quiz</b> direkt darunter.
+      </footer>
+    </section>
+
+    <!-- Reflexions-Quiz (Anschlussfragen) -->
+    <section class="card" style="margin-top:18px;">
+      <h2><span class="pill">Reflexions-Quiz</span> Anschlussfragen (Selbsteinschätzung)</h2>
+      <p class="note" style="margin-top:0;">
+        Diese Fragen haben <b>keine „richtig/falsch“-Lösung</b>. Sie unterstützen Transfer, Governance und Use-Case-Design.
+        Wählen Sie pro Frage eine Einschätzung – die Auswertung zeigt einen Reflexions-Index.
+      </p>
+
+      <form class="quiz reflect" id="reflect">
+        <!-- R1 -->
+        <div class="q" data-q="r1" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R1.</b> Wann reicht das <b>Basismodell</b> ohne zusätzliche Tools/Optionen?</p>
+            <span class="q-tag">Transfer</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r1" value="3" /><span>Ich kann klare Kriterien nennen und anwenden.</span></label>
+            <label class="opt"><input type="radio" name="r1" value="2" /><span>Ich habe eine grobe Idee, brauche aber Beispiele.</span></label>
+            <label class="opt"><input type="radio" name="r1" value="1" /><span>Ich bin unsicher; ich entscheide meist intuitiv.</span></label>
+          </div>
+        </div>
+
+        <!-- R2 -->
+        <div class="q" data-q="r2" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R2.</b> Wann sind <b>Quellen</b> wichtig – und wann reicht internes/allgemeines Wissen?</p>
+            <span class="q-tag">Qualität</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r2" value="3" /><span>Ich kann das anhand von Risiko, Aktualität und Stakeholdern begründen.</span></label>
+            <label class="opt"><input type="radio" name="r2" value="2" /><span>Ich erkenne einige Fälle, aber nicht systematisch.</span></label>
+            <label class="opt"><input type="radio" name="r2" value="1" /><span>Ich habe kein klares Entscheidungsschema.</span></label>
+          </div>
+        </div>
+
+        <!-- R3 -->
+        <div class="q" data-q="r3" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R3.</b> Welche <b>Risiken</b> entstehen durch Internet-/Unternehmensdaten (Vertraulichkeit, Aktualität, Halluzinationen)?</p>
+            <span class="q-tag">Governance</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r3" value="3" /><span>Ich kann Risiken benennen und Gegenmaßnahmen ableiten.</span></label>
+            <label class="opt"><input type="radio" name="r3" value="2" /><span>Ich kenne Risiken, aber mir fehlen klare Maßnahmen.</span></label>
+            <label class="opt"><input type="radio" name="r3" value="1" /><span>Risiken sind mir nicht vollständig klar.</span></label>
+          </div>
+        </div>
+
+        <!-- R4 -->
+        <div class="q" data-q="r4" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R4.</b> Wann ist der <b>Agentenmodus</b> sinnvoll – und wann ist er Overkill?</p>
+            <span class="q-tag">Effizienz</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r4" value="3" /><span>Ich kann geeignete Aufgaben klar abgrenzen (Komplexität/Workflows).</span></label>
+            <label class="opt"><input type="radio" name="r4" value="2" /><span>Ich sehe Use-Cases, aber die Abgrenzung ist unscharf.</span></label>
+            <label class="opt"><input type="radio" name="r4" value="1" /><span>Ich weiß nicht, wann ich ihn einsetzen sollte.</span></label>
+          </div>
+        </div>
+
+        <!-- R5 -->
+        <div class="q" data-q="r5" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R5.</b> Welche Aufgaben eignen sich besser für <b>Canvas</b> als für den normalen Chat?</p>
+            <span class="q-tag">Workflow</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r5" value="3" /><span>Ich kann das an Beispielen (Iteration/Struktur/Code/Text) belegen.</span></label>
+            <label class="opt"><input type="radio" name="r5" value="2" /><span>Ich habe eine Idee, aber nutze Canvas noch selten.</span></label>
+            <label class="opt"><input type="radio" name="r5" value="1" /><span>Ich kenne Canvas, aber kaum Unterschiede in der Praxis.</span></label>
+          </div>
+        </div>
+
+        <!-- R6 -->
+        <div class="q" data-q="r6" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R6.</b> Welche Qualitätskriterien nutzen Sie für <b>Deep Research</b> (Quellenmix, Nachvollziehbarkeit, Aktualität)?</p>
+            <span class="q-tag">Review</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r6" value="3" /><span>Ich habe eine Checkliste und wende sie konsequent an.</span></label>
+            <label class="opt"><input type="radio" name="r6" value="2" /><span>Ich prüfe punktuell (z. B. Quellen), aber nicht vollständig.</span></label>
+            <label class="opt"><input type="radio" name="r6" value="1" /><span>Ich verlasse mich überwiegend auf Plausibilität.</span></label>
+          </div>
+        </div>
+
+        <!-- R7 -->
+        <div class="q" data-q="r7" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R7.</b> Welche Kombination aus <b>Modell + Modus + Optionen</b> wäre Ihre Standard-„Arbeitskonfiguration“?</p>
+            <span class="q-tag">Setup</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r7" value="3" /><span>Ich kann eine Standard- und eine High-Risk-Konfiguration benennen.</span></label>
+            <label class="opt"><input type="radio" name="r7" value="2" /><span>Ich habe eine grobe Präferenz, aber keine klare Logik.</span></label>
+            <label class="opt"><input type="radio" name="r7" value="1" /><span>Ich entscheide situativ ohne klare Konfiguration.</span></label>
+          </div>
+        </div>
+
+        <!-- R8 -->
+        <div class="q" data-q="r8" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R8.</b> Wie unterscheiden sich Use-Cases zwischen <b>Studierenden & Lernen</b> und allgemeiner Arbeit?</p>
+            <span class="q-tag">Didaktik</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r8" value="3" /><span>Ich kann Lernziele, Feedbackformen und Prüfungsbezug unterscheiden.</span></label>
+            <label class="opt"><input type="radio" name="r8" value="2" /><span>Ich sehe Unterschiede, aber sie sind noch nicht operationalisiert.</span></label>
+            <label class="opt"><input type="radio" name="r8" value="1" /><span>Ich nutze beides ähnlich, ohne klare Differenzierung.</span></label>
+          </div>
+        </div>
+
+        <!-- R9 -->
+        <div class="q" data-q="r9" data-answer="" data-type="reflect">
+          <div class="q-head">
+            <p class="q-title"><b>R9.</b> Welche <b>Apps</b> würden Ihre Arbeit am stärksten beschleunigen – und welche Governance-Regeln wären nötig?</p>
+            <span class="q-tag">Integration</span>
+          </div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="r9" value="3" /><span>Ich kann konkrete Apps nennen und Governance/Permissions skizzieren.</span></label>
+            <label class="opt"><input type="radio" name="r9" value="2" /><span>Ich kann Apps nennen, Governance ist noch offen.</span></label>
+            <label class="opt"><input type="radio" name="r9" value="1" /><span>Ich kenne die App-Möglichkeiten kaum.</span></label>
+          </div>
+        </div>
+      </form>
+
+      <div class="controls">
+        <button class="btn primary" id="btnReflect" type="button" title="Reflexions-Index berechnen">
+          Reflexion auswerten
+          <span aria-hidden="true">→</span>
+        </button>
+        <button class="btn" id="btnReflectReset" type="button" title="Reflexions-Quiz zurücksetzen">
+          Reflexion zurücksetzen
+          <span aria-hidden="true">↺</span>
+        </button>
+        <div class="score" id="reflectBox" aria-live="polite">
+          <b>Reflexions-Index:</b> Noch nicht ausgewertet. · Skala: 1 (unsicher) bis 3 (sicher).
+        </div>
+      </div>
+
+      <div class="meter" id="reflectMeter" style="display:none;">
+        <div class="row">
+          <div><b style="color:var(--bfarm-blue);">Einordnung</b></div>
+          <div class="small" id="reflectLabel">–</div>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="reflectBar"></div></div>
+        <div class="small" style="margin-top:10px;">
+          Tipp: Nutzen Sie die niedrigsten zwei Reflexionswerte als Themen für eine kurze Gruppenrunde (5–8 Minuten).
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    (function(){
+      // Wissensquiz
+      const quiz = document.getElementById('quiz');
+      const feedback = document.getElementById('feedback');
+      const scoreBox = document.getElementById('scoreBox');
+      const btnEvaluate = document.getElementById('btnEvaluate');
+      const btnReset = document.getElementById('btnReset');
+
+      // Reflexionsquiz
+      const reflect = document.getElementById('reflect');
+      const btnReflect = document.getElementById('btnReflect');
+      const btnReflectReset = document.getElementById('btnReflectReset');
+      const reflectBox = document.getElementById('reflectBox');
+      const reflectMeter = document.getElementById('reflectMeter');
+      const reflectLabel = document.getElementById('reflectLabel');
+      const reflectBar = document.getElementById('reflectBar');
+
+      const explanations = {
+        q1: { ok: "Richtig: Modellwahl betrifft die Rechen-Engine und damit Leistungsprofil (Qualität/Tempo/Kosten).", ko: "Modellwahl ist die Auswahl des Basismodells (Engine). Tools/Datenquellen sind Optionen." },
+        q2: { ok: "Richtig: Modi steuern die Arbeitsweise (z. B. Tiefe, Schritte, Automatisierung).", ko: "Modi sind Arbeitsprogramme, nicht die Engine und nicht primär Datenquellen." },
+        q3: { ok: "Richtig: Internetsuche ist eine Option (Tool), um externe Quellen abzurufen.", ko: "Internetsuche ist eine Option/Tool und nicht identisch mit Modell oder Modus." },
+        q4: { ok: "Richtig: Unternehmenswissen ist eine Kontext-/Datenoption (Tooling) – kein Modell, kein Modus.", ko: "Unternehmenswissen stellt zusätzliche Inhalte als Kontext bereit (Option/Tool)." },
+        q5: { ok: "Richtig: Motor (Modell), Fahrprogramm (Modus), Zubehör/Werkzeuge (Optionen).", ko: "Das etablierte Modell ist: Modell = Engine, Modus = Arbeitsweise, Optionen = Tools/Daten." },
+        q6: { ok: "Richtig: Deep Research ist ein Modus für strukturierte, mehrschrittige Recherche.", ko: "Deep Research ist eine Arbeitsweise (Modus), nicht die Modellwahl und nicht App-Management." },
+        q7: { ok: "Richtig: Canvas ist eine Arbeitsfläche für längere Inhalte/Iterationen.", ko: "Canvas ist eine Option/Arbeitsfläche – kein Modell und keine Datenschutzeinstellung." },
+        q8: { ok: "Richtig: 5.x = Modell, Deep Research/Agentenmodus = Modi, Internet/Unternehmenswissen/Bild/Canvas = Optionen.", ko: "Merke: Modell = Engine (z. B. 5.x), Modus = Arbeitsweise (Deep Research/Agentenmodus), Optionen = Tools (Internet/Unternehmenswissen/Bild/Canvas)." }
+      };
+
+      function getSelectedValue(scope, name){
+        const el = scope.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : null;
+      }
+
+      function resetKnowledge(){
+        quiz.reset();
+        feedback.classList.remove('show');
+        feedback.innerHTML = '';
+        scoreBox.innerHTML = '<b>Score:</b> Noch nicht ausgewertet. · Tipp: Nutzen Sie <span class="kbd">Tab</span> für Tastatur-Navigation.';
+        quiz.querySelectorAll('.q').forEach(q => { q.style.outline='none'; q.style.boxShadow=''; });
+      }
+
+      function evaluateKnowledge(){
+        const questions = Array.from(quiz.querySelectorAll('.q'));
+        let correct = 0;
+        let answered = 0;
+        feedback.innerHTML = '<h3 style="margin:0 0 6px; color: var(--bfarm-blue); font-size:1rem;">Ergebnis & Kurzfeedback</h3>';
+
+        questions.forEach((qEl, idx) => {
+          const qName = qEl.getAttribute('data-q');
+          const right = qEl.getAttribute('data-answer');
+          const chosen = getSelectedValue(quiz, qName);
+
+          const isAnswered = chosen !== null;
+          const isCorrect = isAnswered && chosen === right;
+
+          answered += isAnswered ? 1 : 0;
+          correct += isCorrect ? 1 : 0;
+
+          qEl.style.outline = isAnswered ? 'none' : '2px dashed rgba(0,19,88,.35)';
+          qEl.style.boxShadow = isCorrect ? '0 0 0 3px rgba(0,115,102,.22)' : (isAnswered ? '0 0 0 3px rgba(254,205,31,.25)' : '');
+
+          const row = document.createElement('div');
+          row.className = 'fb-row ' + (isCorrect ? 'good' : 'bad');
+          const left = document.createElement('div');
+          left.className = 'left';
+          const rightTag = document.createElement('div');
+          rightTag.className = 'right';
+
+          const title = document.createElement('div');
+          title.style.fontWeight = '800';
+          title.style.color = 'var(--bfarm-blue)';
+          title.textContent = `Frage ${idx+1}`;
+
+          const hint = document.createElement('div');
+          hint.className = 'hint';
+          if(!isAnswered){
+            hint.textContent = 'Nicht beantwortet. – ' + explanations[qName].ko;
+            rightTag.textContent = 'offen';
+          } else if(isCorrect){
+            hint.textContent = explanations[qName].ok;
+            rightTag.textContent = 'korrekt';
+          } else {
+            hint.textContent = explanations[qName].ko;
+            rightTag.textContent = `falsch (richtig: ${right})`;
+          }
+
+          left.appendChild(title);
+          left.appendChild(hint);
+          row.appendChild(left);
+          row.appendChild(rightTag);
+          feedback.appendChild(row);
+        });
+
+        feedback.classList.add('show');
+
+        const pct = Math.round((correct / questions.length) * 100);
+        const status = (pct >= 85) ? 'Sehr sicher' : (pct >= 65) ? 'Solide Basis' : 'Vertiefung empfohlen';
+
+        scoreBox.innerHTML = `<b>Score:</b> ${correct}/${questions.length} korrekt · ${answered}/${questions.length} beantwortet · <b>${pct}%</b> · Status: <b>${status}</b>`;
+        scoreBox.style.boxShadow = 'var(--ring)';
+        scoreBox.style.borderColor = (pct >= 65) ? 'rgba(0,115,102,.22)' : 'rgba(254,205,31,.55)';
+        scoreBox.style.background = (pct >= 65) ? 'rgba(0,115,102,.07)' : 'rgba(254,205,31,.14)';
+      }
+
+      function resetReflect(){
+        reflect.reset();
+        reflectBox.innerHTML = '<b>Reflexions-Index:</b> Noch nicht ausgewertet. · Skala: 1 (unsicher) bis 3 (sicher).';
+        reflectBox.style.boxShadow = '';
+        reflectBox.style.borderColor = 'rgba(0,19,88,.10)';
+        reflectBox.style.background = 'rgba(0,19,88,.06)';
+        reflectMeter.style.display = 'none';
+        reflectBar.style.width = '0%';
+        reflectLabel.textContent = '–';
+        reflect.querySelectorAll('.q').forEach(q => { q.style.outline='none'; q.style.boxShadow=''; });
+      }
+
+      function evaluateReflect(){
+        const items = Array.from(reflect.querySelectorAll('.q'));
+        let sum = 0;
+        let answered = 0;
+
+        items.forEach((qEl) => {
+          const qName = qEl.getAttribute('data-q');
+          const chosen = getSelectedValue(reflect, qName);
+          const isAnswered = chosen !== null;
+
+          if(isAnswered){
+            answered++;
+            sum += parseInt(chosen, 10);
+            qEl.style.outline = 'none';
+            qEl.style.boxShadow = '0 0 0 3px rgba(0,115,102,.18)';
+          } else {
+            qEl.style.outline = '2px dashed rgba(0,19,88,.30)';
+            qEl.style.boxShadow = '';
+          }
+        });
+
+        const total = items.length;
+        const avg = answered ? (sum / answered) : 0;
+        const pct = answered ? Math.round(((avg - 1) / 2) * 100) : 0; // 1..3 mapped to 0..100
+
+        let label = '–';
+        if(answered === 0) label = 'Bitte mindestens eine Reflexionsfrage beantworten.';
+        else if(avg >= 2.6) label = 'Hohe Sicherheit: Transfer & Governance sind gut verankert.';
+        else if(avg >= 2.1) label = 'Solide Basis: Mit Beispielen/Checklisten weiter festigen.';
+        else label = 'Vertiefung: Entscheidungsschemata und Schutzmaßnahmen klären.';
+
+        reflectBox.innerHTML = `<b>Reflexions-Index:</b> ${answered}/${total} beantwortet · Ø <b>${avg ? avg.toFixed(2) : '–'}</b> / 3 · <b>${pct}%</b> (Skalierung)`;
+        reflectBox.style.boxShadow = 'var(--ring)';
+        reflectBox.style.borderColor = (avg >= 2.1) ? 'rgba(0,115,102,.22)' : 'rgba(254,205,31,.55)';
+        reflectBox.style.background = (avg >= 2.1) ? 'rgba(0,115,102,.07)' : 'rgba(254,205,31,.14)';
+
+        reflectMeter.style.display = 'block';
+        reflectBar.style.width = `${pct}%`;
+        reflectLabel.textContent = label;
+      }
+
+      btnEvaluate.addEventListener('click', evaluateKnowledge);
+      btnReset.addEventListener('click', resetKnowledge);
+      btnReflect.addEventListener('click', evaluateReflect);
+      btnReflectReset.addEventListener('click', resetReflect);
+
+      // Fokus-Ring für Tastatur
+      document.querySelectorAll('input[type="radio"]').forEach(r => {
+        r.addEventListener('focus', (e) => {
+          const opt = e.target.closest('.opt');
+          if(opt) opt.style.boxShadow = 'var(--ring)';
+        });
+        r.addEventListener('blur', (e) => {
+          const opt = e.target.closest('.opt');
+          if(opt) opt.style.boxShadow = '';
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
